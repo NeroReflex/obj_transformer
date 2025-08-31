@@ -1,0 +1,39 @@
+cmake_minimum_required (VERSION 3.10)
+
+set(CMAKE_CONFIGURATION_TYPES Debug Release)
+set(CMAKE_DEBUG_POSTFIX "_d")
+
+project (obj_transformer)
+
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+set(ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+set(CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR})
+LINK_DIRECTORIES( ${CMAKE_RUNTIME_OUTPUT_DIRECTORY} )
+LINK_DIRECTORIES( ${ARCHIVE_OUTPUT_DIRECTORY} )
+set(PROJECTS_CONFIGURATION_FILES ${CMAKE_BINARY_DIR}/config)
+
+# Find the libarchive package
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(LIBARCHIVE REQUIRED libarchive)
+
+# Include libtar
+include_directories(${LIBARCHIVE_INCLUDE_DIRS})
+
+# Include tinyobjloader
+find_package(tinyobjloader REQUIRED)
+
+# Include tinyobjloader
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${TINYOBJLOADER_C_FLAGS}")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${TINYOBJLOADER_CXX_FLAGS}")
+set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${TINYOBJLOADER_EXE_LINKER_FLAGS}")
+include_directories(${TINYOBJLOADER_INCLUDE_DIRS})
+link_directories(${TINYOBJLOADER_LIBRARY_DIRS})
+add_definitions(${TINYOBJLOADER_DEFINITIONS})
+
+# Include the main project sources
+file(GLOB_RECURSE RENDERER_SOURCES src/*.cpp)
+add_executable(obj_transformer ${RENDERER_SOURCES})
+
+target_link_libraries(obj_transformer ${TINYOBJLOADER_LIBRARIES} ${LIBARCHIVE_LIBRARIES})

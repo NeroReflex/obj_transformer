@@ -1,0 +1,9 @@
+/.vscode
+/build
+/objs
+/output.png
+/temp
+
+*.o
+*.exe
+*.tar
